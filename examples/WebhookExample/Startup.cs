@@ -1,8 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
-using System.Threading.Tasks;
 using CommonHandlers;
 using EchoBotProject;
 using EchoBotProject.Commands;
@@ -10,14 +6,12 @@ using EchoBotProject.Handlers;
 using EchoBotProject.States;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.HttpsPolicy;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using TgBotFramework;
+using TgBotFramework.Stages;
 using TgBotFramework.Webhook;
 
 namespace WebhookTest

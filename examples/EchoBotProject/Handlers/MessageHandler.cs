@@ -15,7 +15,7 @@ namespace EchoBotProject.Handlers
         {
             if (context.Update.Type == UpdateType.Message)
             {
-                await context.Client.SendTextMessageAsync(context.Update.GetChat().Id, "Pong "+context.UserState.Step, cancellationToken: cancellationToken);
+                await context.Client.SendMessage(context.Update.GetChat().Id, "Pong "+context.UserState.Step, cancellationToken: cancellationToken);
                 context.UserState.Step++;
             }
         }

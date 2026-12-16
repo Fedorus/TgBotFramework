@@ -1,4 +1,5 @@
 using TgBotFramework;
+using TgBotFramework.Stages;
 
 namespace EchoBotProject.Data
 {
@@ -6,7 +7,6 @@ namespace EchoBotProject.Data
     {
         public static void MapModelToState(IUserState state, UserModel model)
         {
-            state.Role = model.Role;
             state.Stage = model.Stage;
             state.Step = model.Step;
             state.LanguageCode = model.LanguageCode;
@@ -18,12 +18,6 @@ namespace EchoBotProject.Data
             if (userDbObject == null)
             {
                 return false;
-            }
-
-            if (contextUserState.Role != userDbObject.Role)
-            {
-                userDbObject.Role = contextUserState.Role;
-                result = true;
             }
 
             if (contextUserState.Stage != userDbObject.Stage)

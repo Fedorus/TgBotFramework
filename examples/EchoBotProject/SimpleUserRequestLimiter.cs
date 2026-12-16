@@ -11,7 +11,7 @@ namespace EchoBotProject
     public class SimpleUserRequestLimiter : IUpdateHandler<BotExampleContext>
     {
         private readonly ILogger<SimpleUserRequestLimiter> _logger;
-        private static readonly Dictionary<long, Queue<DateTime>> _requests = new Dictionary<long, Queue<DateTime>>();
+        private static readonly Dictionary<long, Queue<DateTime>> Requests = new Dictionary<long, Queue<DateTime>>();
         const int RequestsPerSecond = 3;
 
         public SimpleUserRequestLimiter(ILogger<SimpleUserRequestLimiter> logger)
@@ -26,9 +26,9 @@ namespace EchoBotProject
             // 0 for requests without user
             if (userId != 0)
             {
-                if (_requests.ContainsKey(userId))
+                if (Requests.ContainsKey(userId))
                 {
-                    var item = _requests[userId];
+                    var item = Requests[userId];
                     if (item.Count == RequestsPerSecond)
                     {
                         if ((DateTime.Now - item.Peek()) < TimeSpan.FromSeconds(1))
@@ -51,7 +51,7 @@ namespace EchoBotProject
                 {
                     var item = new Queue<DateTime>(RequestsPerSecond);
                     item.Enqueue(DateTime.Now);
-                    _requests.Add(userId, item);
+                    Requests.Add(userId, item);
                 }
             }
 

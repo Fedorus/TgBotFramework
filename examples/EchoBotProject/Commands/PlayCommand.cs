@@ -14,7 +14,7 @@ namespace EchoBotProject.Commands
         public override async Task HandleAsync(BotExampleContext context, UpdateDelegate<BotExampleContext> next, string[] args, CancellationToken cancellationToken)
         {
             context.UserState.Stage = "game";
-            await context.Client.SendTextMessageAsync(context.Update.GetChat(),
+            await context.Client.SendMessage(context.Update.GetChat(),
                 "Okay, lets play. You are in the room, find exit",  cancellationToken: cancellationToken);
         }
     }

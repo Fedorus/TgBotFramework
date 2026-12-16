@@ -12,20 +12,21 @@ namespace TgBotFramework
     {
         IServiceCollection Services { get; }
         IUpdateContext Context { get; set; }
-        UpdatePipelineSettings<TContext> UpdatePipelineSettings { get; set; }
-        
-        IBotFrameworkBuilder<TContext> UseLongPolling<T>(
-            LongPollingOptions longPollingOptions)
-            where T : BackgroundService, IPollingManager<TContext>;
+        BotPipelineBuilder<TContext> Pipeline { get; set; }
+        ParallelMode ParallelMode { get; set; }
 
         IBotFrameworkBuilder<TContext> UseMiddleware<TMiddleware>() where TMiddleware : IUpdateHandler<TContext>;
 
         IBotFrameworkBuilder<TContext> SetPipeline(
             Func<IBotPipelineBuilder<TContext>, IBotPipelineBuilder<TContext>> pipeBuilder);
 
-        IBotFrameworkBuilder<TContext> UseStates();
-        IBotFrameworkBuilder<TContext> UseStates(Assembly assembly);
+        IBotFrameworkBuilder<TContext> UseLongPolling<T>(LongPollingOptions longPollingOptions = null)
+            where T : BackgroundService, IPollingManager;
+        
         IBotFrameworkBuilder<TContext> UseCommands();
         IBotFrameworkBuilder<TContext> UseCommands(Assembly getAssembly);
+
+        BotFramework<TContext> Build();
     }
+    
 }

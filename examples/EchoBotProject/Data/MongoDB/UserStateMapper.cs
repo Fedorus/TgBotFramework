@@ -2,11 +2,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Driver;
 using TgBotFramework;
+using TgBotFramework.Stages;
 using TgBotFramework.WrapperExtensions;
 
 namespace EchoBotProject.Data.MongoDB
 {
-    public class UserStateMapper<TContext> : IUpdateHandler<TContext> where TContext : IUpdateContext
+    public class UserStateMapper<TContext> : IUpdateHandler<TContext> where TContext : IStageContext
     {
         private readonly UserStageManager _manager;
         private readonly IMongoCollection<UserModel> _db;

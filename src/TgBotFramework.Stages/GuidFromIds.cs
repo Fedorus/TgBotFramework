@@ -1,6 +1,6 @@
 using System;
 
-namespace TgBotFramework.StageManaging
+namespace TgBotFramework.Stages
 {
     public static class GuidFromIds
     {

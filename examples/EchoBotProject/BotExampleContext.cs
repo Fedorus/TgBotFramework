@@ -4,12 +4,14 @@ using System.Threading.Tasks;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 using TgBotFramework;
+using TgBotFramework.Stages;
 
 namespace EchoBotProject
 {
-    public class BotExampleContext : BaseUpdateContext
+    public class BotExampleContext : BaseUpdateContext, IStageContext
     {
         public UserPrivateInfo Info { get; set; }
+        public IUserState UserState { get; set; }
     }
 
     public class UserPrivateInfo
