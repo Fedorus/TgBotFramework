@@ -23,5 +23,15 @@ namespace TgBotFramework
         /// Prints requests to current ILogger<>
         /// </summary>
         public bool DebugOutput { get; set; } = false;
+
+        /// <summary>
+        /// Drops pending updates
+        /// </summary>
+        public bool DropPendingUpdates { get; set; } = false;
+
+        /// <summary>
+        /// 
+        /// </summary>
+        public ParallelMode ParallelMode { get; set; } = ParallelMode.SingleThreaded;
     }
 }

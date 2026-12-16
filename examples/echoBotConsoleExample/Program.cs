@@ -1,24 +1,18 @@
-﻿using System;
-using System.IO;
-using System.Net.Http;
+﻿using System.IO;
 using System.Reflection;
-using System.Threading;
 using System.Threading.Tasks;
 using CommonHandlers;
 using EchoBotProject;
 using EchoBotProject.Commands;
 using EchoBotProject.Data.MongoDB;
 using EchoBotProject.Handlers;
-using Microsoft.AspNetCore.Hosting;
+using EchoBotProject.States;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Configuration.Json;
-using Microsoft.Extensions.Logging;
 using MongoDB.Driver;
-using Telegram.Bot.Types;
 using TgBotFramework;
-using TgBotFramework.UpdatePipeline;
+using TgBotFramework.Stages;
 
 namespace echoBotExample
 {
@@ -41,12 +35,18 @@ namespace echoBotExample
                     services.AddScoped<StartCommand>();
                     services.AddScoped<ReturnState>();
                     services.AddScoped<PublicChatEcho>();
-
-
+                    
+                    services.AddScoped<MessageHandler>();
+                    services.AddScoped<StartCommand>();
+                    services.AddScoped<ReturnState>();
+                    services.AddScoped<PublicChatEcho>();
+                    services.AddScoped<GameState<BotExampleContext>>();
+                    services.AddScoped<PlayCommand>();
+                    
                     services.AddBotService<EchoBot, BotExampleContext>(x => x
                         .UseMongoDb(new MongoUrl("mongodb://localhost:27017/EchoBot"))
                         //select way/settings for getting updates
-                        .UseLongPolling<PollingManager<BotExampleContext>>(new LongPollingOptions())
+                        .UseLongPolling()
                         // add services that fill your updateContext, handling exceptions, logging updates, etc
                         .UseMiddleware<UpdateLogger>()
                         .UseMiddleware<GlobalExceptionHandler<BotExampleContext>>()

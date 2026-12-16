@@ -1,25 +1,22 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net5.0</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
     </PropertyGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\..\src\TgBotFramework.Stages\TgBotFramework.Stages.csproj" />
       <ProjectReference Include="..\..\src\TgBotFramework\TgBotFramework.csproj" />
     </ItemGroup>
 
     <ItemGroup>
-      <PackageReference Include="Microsoft.EntityFrameworkCore" Version="5.0.10" />
-      <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="5.0.10">
+      <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.16" />
+      <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
         <PrivateAssets>all</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       </PackageReference>
       <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite.Design" Version="1.1.6" />
-      <PackageReference Include="MongoDB.Driver" Version="2.12.4" />
-    </ItemGroup>
-
-    <ItemGroup>
-      <Folder Include="Data\EF" />
+      <PackageReference Include="MongoDB.Driver.signed" Version="2.19.0" />
     </ItemGroup>
 
 </Project>

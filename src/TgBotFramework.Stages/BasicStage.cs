@@ -1,9 +1,9 @@
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace TgBotFramework
+namespace TgBotFramework.Stages
 {
-    public abstract class BasicState<TContext> : IUpdateHandler<TContext> where TContext : IUpdateContext 
+    public abstract class BasicStage<TContext> : IUpdateHandler<TContext> where TContext : IStageContext 
     {
         public virtual async Task Enter(TContext state)
         {

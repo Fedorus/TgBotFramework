@@ -10,6 +10,7 @@ namespace TgBotFramework.Data.EF.Models
 
     public enum Status
     {
+        Admin,
         Member,
         Left,
         Banned

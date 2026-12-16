@@ -1,10 +1,9 @@
-namespace TgBotFramework
+namespace TgBotFramework.Stages
 {
     public class UserState : IUserState
     {
         public string Stage { get; set; }
         public long Step { get; set; }
-        public Role Role { get; set; }
         public string LanguageCode { get; set; }
     }
 
@@ -12,7 +11,6 @@ namespace TgBotFramework
     {
         public string Stage { get; set; } 
         public long Step { get; set; }
-        public Role Role { get; set; }
         public string LanguageCode { get; set; }
     }
 }

@@ -9,5 +9,6 @@ namespace TgBotFramework.Data.EF.Models
         public ICollection<User> Users { get; set; }
         public string Name { get; set; }
         public ChatType ChatType { get; set; }
+        public Telegram.Bot.Types.Enums.ChatMemberStatus MemberStatus { get; set; }
     }
 }

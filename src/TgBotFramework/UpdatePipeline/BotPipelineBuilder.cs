@@ -18,25 +18,22 @@ namespace TgBotFramework.UpdatePipeline
         public ServiceCollection ServiceCollection { get; }
         private UpdateDelegate<TContext> UpdateDelegate { get; set; }
 
-        private readonly ICollection<Func<UpdateDelegate<TContext>, UpdateDelegate<TContext>>> _components;
-        public ILogger<IBotPipelineBuilder<TContext>> Logger { get; }
+        public ICollection<Func<UpdateDelegate<TContext>, UpdateDelegate<TContext>>> Components { get; set; }
 
-        public BotPipelineBuilder(ILogger<IBotPipelineBuilder<TContext>> logger, ServiceCollection serviceCollection)
+        public BotPipelineBuilder(ServiceCollection serviceCollection)
         {
             ServiceCollection = serviceCollection ?? throw new ArgumentNullException(nameof(serviceCollection));
-            Logger = logger;
-            _components = new List<Func<UpdateDelegate<TContext>, UpdateDelegate<TContext>>>();
+            Components = new List<Func<UpdateDelegate<TContext>, UpdateDelegate<TContext>>>();
         }
 
         public UpdateDelegate<TContext> Build()
         {
             UpdateDelegate<TContext> handle = (context, cancellationToken) =>
             {
-                Logger?.LogWarning("No handler for update {0} of type {1}.", context.Update.Id, context.Update.Type);
                 return Task.FromResult(1);
             };
 
-            foreach (var component in _components.Reverse())
+            foreach (var component in Components.Reverse())
             {
                 handle = component(handle);
             }
@@ -46,7 +43,7 @@ namespace TgBotFramework.UpdatePipeline
 
         public IBotPipelineBuilder<TContext> Use(Func<UpdateDelegate<TContext>, UpdateDelegate<TContext>> middleware)
         {
-            _components.Add(middleware);
+            Components.Add(middleware);
             return this;
         }
 
@@ -54,7 +51,7 @@ namespace TgBotFramework.UpdatePipeline
             where THandler : IUpdateHandler<TContext>
         {
             ServiceCollection.TryAddScoped(typeof(THandler));
-            _components.Add(
+            Components.Add(
                 next =>
                     (context, cancellationToken) =>
                     {
@@ -78,7 +75,7 @@ namespace TgBotFramework.UpdatePipeline
                 throw new PipelineException($"Type {type} doesn't implement {typeof(IUpdateHandler<TContext>)}");
             }
 
-            _components.Add(
+            Components.Add(
                 next =>
                     (context, cancellationToken) =>
                     {
@@ -94,41 +91,15 @@ namespace TgBotFramework.UpdatePipeline
             return this;
         }
 
-        internal IBotPipelineBuilder<TContext> CheckStages(SortedDictionary<string, Type> stages)
-        {
-            foreach (KeyValuePair<string,Type> pair in stages)
-            {
-                ServiceCollection.AddScoped(pair.Value);
-            }
-            _components.Add(next => (context, cancellationToken) =>
-            {
-                var type = stages.PrefixSearch(context.UserState.Stage);
-                if (type != null)
-                {
-                    var realType = type;
-                    if (type.IsGenericTypeDefinition)
-                    {
-                        realType = type.MakeGenericType(typeof(TContext));
-                    }
-                    if(context.Services.GetService(realType) is IUpdateHandler<TContext> handler)
-                        return handler.HandleAsync(context, next, cancellationToken);
-                    else
-                    {
-                        throw new PipelineException("Class wasn't registered: {0}", realType.FullName);
-                    }
-                } 
-                return next(context, cancellationToken);
-            });
-
-            return this;
-        }
+        
+        
         internal IBotPipelineBuilder<TContext> CheckCommands(SortedDictionary<string, Type> commands)
         {
             foreach (KeyValuePair<string,Type> pair in commands)
             {
                 ServiceCollection.AddScoped(pair.Value);
             }
-            _components.Add(next => (context, cancellationToken) =>
+            Components.Add(next => (context, cancellationToken) =>
             {
                 if (string.IsNullOrWhiteSpace(context.Update.Message?.Text) || !(context.Update.Message.Text.StartsWith('/') || context.Update.Message.Text.Length>1 ) )
                 {
@@ -163,7 +134,7 @@ namespace TgBotFramework.UpdatePipeline
         public IBotPipelineBuilder<TContext> Use<THandler>(THandler handler)
             where THandler : IUpdateHandler<TContext>
         {
-            _components.Add(next =>
+            Components.Add(next =>
                 (context, cancellationToken) => handler.HandleAsync(context, next, cancellationToken)
             );
 
@@ -174,7 +145,7 @@ namespace TgBotFramework.UpdatePipeline
             Predicate<TContext> predicate,
             Action<IBotPipelineBuilder<TContext>> configure)
         {
-            var branchBuilder = new BotPipelineBuilder<TContext>(this.Logger, ServiceCollection);
+            var branchBuilder = new BotPipelineBuilder<TContext>(ServiceCollection);
             configure(branchBuilder);
             UpdateDelegate<TContext> branchDelegate = branchBuilder.Build();
 
@@ -190,7 +161,7 @@ namespace TgBotFramework.UpdatePipeline
             where THandler : IUpdateHandler<TContext>
         {
             ServiceCollection.TryAddScoped(typeof(THandler));
-            var branchDelegate = new BotPipelineBuilder<TContext>(Logger, ServiceCollection).Use<THandler>().Build();
+            var branchDelegate = new BotPipelineBuilder<TContext>(ServiceCollection).Use<THandler>().Build();
             Use(new UseWhenMiddleware<TContext>(predicate, branchDelegate));
 
             return this;
@@ -200,7 +171,7 @@ namespace TgBotFramework.UpdatePipeline
             Predicate<TContext> predicate,
             Action<IBotPipelineBuilder<TContext>> configure)
         {
-            var mapBuilder = new BotPipelineBuilder<TContext>(Logger, ServiceCollection);
+            var mapBuilder = new BotPipelineBuilder<TContext>(ServiceCollection);
             configure(mapBuilder);
             var mapDelegate = mapBuilder.Build();
 
@@ -214,7 +185,7 @@ namespace TgBotFramework.UpdatePipeline
             where THandler : IUpdateHandler<TContext>
         {
             ServiceCollection.TryAddScoped(typeof(THandler));
-            var branchDelegate = new BotPipelineBuilder<TContext>(Logger, ServiceCollection).Use<THandler>().Build();
+            var branchDelegate = new BotPipelineBuilder<TContext>(ServiceCollection).Use<THandler>().Build();
 
             Use(new MapWhenMiddleware<TContext>(predicate, branchDelegate));
 

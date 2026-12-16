@@ -2,12 +2,13 @@
 using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Driver;
 using TgBotFramework;
+using TgBotFramework.Stages;
 
 namespace EchoBotProject.Data.MongoDB
 {
     public static class BotBuilderMongoExtension
     {
-        public static IBotFrameworkBuilder<TContext> UseMongoDb<TContext>(this IBotFrameworkBuilder<TContext> builder, MongoUrl address) where TContext : IUpdateContext
+        public static IBotFrameworkBuilder<TContext> UseMongoDb<TContext>(this IBotFrameworkBuilder<TContext> builder, MongoUrl address) where TContext : IStageContext
         {
             var db = new MongoClient(address).GetDatabase(address.DatabaseName);
             
@@ -18,9 +19,7 @@ namespace EchoBotProject.Data.MongoDB
             
             builder.Services.AddScoped<UserStateMapper<TContext>>();
             builder.Services.AddScoped<UserStageManager>();
-            builder.UpdatePipelineSettings.Middlewares.Add(typeof(UserStateMapper<TContext>));
-            /*var updateModel = db.GetCollection<UpdateModel>("Framework.UpdateModel");
-            HandleUpdateModel(updateModel);*/
+            builder.Pipeline.Use<UserStateMapper<TContext>>();
             
             return builder;
         }

@@ -1,11 +1,14 @@
 using System;
+using System.Collections.Generic;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace TgBotFramework.UpdatePipeline
 {
     public interface IBotPipelineBuilder<TContext> where TContext : IUpdateContext
     {
-        ILogger<IBotPipelineBuilder<TContext>> Logger { get; }
+        ServiceCollection ServiceCollection { get; }
+        ICollection<Func<UpdateDelegate<TContext>, UpdateDelegate<TContext>>> Components { get; set; }
         
         IBotPipelineBuilder<TContext> Use(Func<UpdateDelegate<TContext>, UpdateDelegate<TContext>> middleware);
         IBotPipelineBuilder<TContext> Use<THandler>() 
@@ -18,16 +21,18 @@ namespace TgBotFramework.UpdatePipeline
             where THandler : IUpdateHandler<TContext>;
         IBotPipelineBuilder<TContext> UseWhen(Predicate<TContext> predicate,
             Action<IBotPipelineBuilder<TContext>> configure);
-
+        
 
         IBotPipelineBuilder<TContext> MapWhen(Predicate<TContext> predicate,
             Action<IBotPipelineBuilder<TContext>> configure);
         IBotPipelineBuilder<TContext> MapWhen<THandler>(Predicate<TContext> predicate)
             where THandler : IUpdateHandler<TContext>;
 
+        
         IBotPipelineBuilder<TContext> UseCommand<TCommand>(string command) 
             where TCommand : CommandBase<TContext>;
-        
+
+
         UpdateDelegate<TContext> Build();
     }
 }

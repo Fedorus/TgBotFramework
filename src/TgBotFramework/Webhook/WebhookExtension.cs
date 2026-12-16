@@ -1,4 +1,3 @@
-using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -42,13 +41,13 @@ namespace TgBotFramework.Webhook
             );
             var bot = app.ApplicationServices.GetService<BaseBot>();
 
-            bot.Client.SetWebhookAsync(settings.WebhookUrl, settings.Certificate, settings.IpAddress,
-                settings.MaxConnection, settings.AllowedUpdates, settings.DropPendingUpdates).GetAwaiter().GetResult();
+            bot.Client.SetWebhook(settings.WebhookUrl, settings.Certificate, settings.IpAddress,
+                settings.MaxConnection, settings.AllowedUpdates, settings.DropPendingUpdates ?? false).GetAwaiter().GetResult();
 
-            var webhookInfo = bot.Client.GetWebhookInfoAsync().GetAwaiter().GetResult();
+            var webhookInfo = bot.Client.GetWebhookInfo().GetAwaiter().GetResult();
 
             app.ApplicationServices.GetService<ILogger<WebhookMiddleware>>().LogInformation("Webhook set, info:\n{0}",
-                JsonConvert.SerializeObject(webhookInfo, Formatting.Indented));
+                JsonConvert.SerializeObject(webhookInfo, Newtonsoft.Json.Formatting.Indented));
             
             return app;
         }
@@ -76,8 +75,8 @@ namespace TgBotFramework.Webhook
             );
             var bot = app.ApplicationServices.GetService<BaseBot>();
 
-            bot.Client.SetWebhookAsync(settings.WebhookUrl, settings.Certificate, settings.IpAddress,
-                settings.MaxConnection, settings.AllowedUpdates, settings.DropPendingUpdates).GetAwaiter().GetResult();
+            bot.Client.SetWebhook(settings.WebhookUrl, settings.Certificate, settings.IpAddress,
+                settings.MaxConnection, settings.AllowedUpdates, settings.DropPendingUpdates ?? false).GetAwaiter().GetResult();
             
             return app;
         }

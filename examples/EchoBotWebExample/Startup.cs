@@ -17,6 +17,7 @@ using Microsoft.Extensions.Logging;
 using Telegram.Bot;
 using TgBotFramework;
 using TgBotFramework.Data.EF;
+using TgBotFramework.Stages;
 using TgBotFramework.UpdatePipeline;
 
 namespace EchoBotWebExample
@@ -54,12 +55,13 @@ namespace EchoBotWebExample
             // set your bot and context (inherit from basic one)
             services.AddBotService<EchoBot, BotExampleContext>(x => x
                 //select way/settings for getting updates
-                .UseLongPolling<PollingManager<BotExampleContext>>(new LongPollingOptions() {DebugOutput = true} )
+                .UseLongPolling(ParallelMode.SingleThreaded, new LongPollingOptions() {DebugOutput = true} )
                 // add services that fill your updateContext, handling exceptions, logging updates, etc
 
                 .UseMiddleware<GlobalExceptionHandler<BotExampleContext>>()
                 .UseMiddleware<StopwatchHandler>()
                 
+                .UseEF<BotExampleContext, ExampleDbContext>(StateStrategy.PerUser)
                 //not stateless handler, needs rewriting...
                 .UseMiddleware<SimpleUserRequestLimiter>()
                 // you may use this approach to logging but be aware that not all update objects can be converted back to json
@@ -68,7 +70,6 @@ namespace EchoBotWebExample
                 // if you want to use states... 
                 .UseStates(Assembly.GetAssembly(typeof(EchoBot)))
                 
-                .UseEF<BotExampleContext, ExampleDbContext>(StateStrategy.PerUser)
                 // if you don`t wanna setup commands in pipeline
                 .UseCommands(Assembly.GetAssembly(typeof(EchoBot)))
 

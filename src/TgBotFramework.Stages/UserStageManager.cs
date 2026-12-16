@@ -1,14 +1,12 @@
 using System;
-using TgBotFramework.StageManaging;
 
-namespace TgBotFramework
+namespace TgBotFramework.Stages
 {
     public class UserStageManager : IUserState
     {
         private readonly StageManager _stageManager;
         private string _stage;
         private long _step;
-        private Role _role;
         private string _languageCode;
 
         public UserStageManager(StageManager stageManager)
@@ -31,12 +29,6 @@ namespace TgBotFramework
         {
             get => _step;
             set => _step = value;
-        }
-
-        public Role Role
-        {
-            get => _role;
-            set => _role = value;
         }
 
         public string LanguageCode

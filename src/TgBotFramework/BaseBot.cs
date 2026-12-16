@@ -1,39 +1,44 @@
 using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using System.Text.RegularExpressions;
-using System.Threading;
-using System.Threading.Tasks;
 using Microsoft.Extensions.Options;
 using Telegram.Bot;
-using Telegram.Bot.Args;
-using Telegram.Bot.Requests.Abstractions;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
-using Telegram.Bot.Types.InlineQueryResults;
-using Telegram.Bot.Types.InputFiles;
-using Telegram.Bot.Types.Payments;
-using Telegram.Bot.Types.ReplyMarkups;
-using File = Telegram.Bot.Types.File;
 
 namespace TgBotFramework
 {
     public class BaseBot 
     {
         public TelegramBotClient Client { get; }
+        
+        /// <summary>
+        /// Long running client for file downloads. (default client with timeout 10 min.) 
+        /// </summary>
+        public TelegramBotClient ClientForHugeFiles
+        {
+            get => Token!=null? new TelegramBotClient(Token) { Timeout = TimeSpan.FromMinutes(10) } : throw new NullReferenceException("ClientForHugeFiles needs bot token");
+        }
         public string Username { get; }
+        internal readonly string Token;
 
         public BaseBot(IOptions<BotSettings> options)
         {
-            Client = new TelegramBotClient(options.Value.ApiToken, baseUrl: options.Value.BaseUrl);
+            Token = options.Value.ApiToken;
+            Client = new TelegramBotClient(options.Value.ApiToken);
             Username = options.Value.Username;
         }
 
-        public BaseBot(string token, string username)
+        public BaseBot(string token, string username = null)
         {
             Client = new TelegramBotClient(token);
-            Username = username;
+            Token = token;
+            Username = username ?? Client.GetMe().GetAwaiter().GetResult().Username;
+        }
+
+        public BaseBot(TelegramBotClient client)
+        {
+            Client = client;
+            Username = Client.GetMe().GetAwaiter().GetResult().Username;
         }
 
         public bool CanHandleCommand(string commandName, Message message)

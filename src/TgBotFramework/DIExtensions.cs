@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 using TgBotFramework.UpdatePipeline;
+using TgBotFramework.UpdateProcessing;
 
 namespace TgBotFramework
 {
@@ -25,12 +26,47 @@ namespace TgBotFramework
         public static IServiceCollection AddBotService<TBot, TContext>
             (this IServiceCollection services, Action<IBotFrameworkBuilder<TContext>> configure) 
             where TBot : BaseBot
-            where TContext : BaseUpdateContext 
+            where TContext : class, IUpdateContext
         {
             var builder = new BotFrameworkBuilder<TContext, TBot>(services);
             configure(builder);
-
+            
+            // update processor
+            switch (builder.ParallelMode)
+            {
+                case ParallelMode.SingleThreaded:
+                    services.AddHostedService<SingleThreadProcessor<TBot, TContext>>();
+                    break;
+                case ParallelMode.MultiThreaded:
+                    services.AddHostedService<MultiThreadProcessor<TBot, TContext>>();
+                    break;
+                case ParallelMode.Smart:
+                    services.AddHostedService<SmartProcessing<TBot, TContext>>();
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(ParallelMode), builder.ParallelMode, null);
+            }
+            
+            services.AddSingleton(builder.Build());
+            
             return services;
+        }
+
+        /// <summary>
+        /// Adds and configures telegram bot updates processing 
+        /// </summary>
+        /// <param name="services"></param>
+        /// <param name="botToken"></param>
+        /// <param name="configure"></param>
+        /// <typeparam name="TContext">Your context object</typeparam>
+        /// <returns></returns>
+        public static IServiceCollection AddBotService<TContext>
+            (this IServiceCollection services, string botToken, Action<IBotFrameworkBuilder<TContext>> configure)
+            where TContext : class, IUpdateContext 
+        {
+            services.AddSingleton<IOptions<BotSettings>>(Options.Create(new BotSettings(){ ApiToken = botToken} ));
+
+            return services.AddBotService<BaseBot, TContext>(configure);
         }
     }
 }

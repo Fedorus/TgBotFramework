@@ -8,14 +8,13 @@ using TgBotFramework.WrapperExtensions;
 namespace EchoBotProject.Commands
 {
     [Command("/state")]
-    public class ReturnState : CommandBase<BaseUpdateContext>
+    public class ReturnState : CommandBase<BotExampleContext>
     {
-        public override async Task HandleAsync(BaseUpdateContext context, UpdateDelegate<BaseUpdateContext> next, string[] args, CancellationToken cancellationToken)
+        public override async Task HandleAsync(BotExampleContext context, UpdateDelegate<BotExampleContext> next, string[] args, CancellationToken cancellationToken)
         {
-            var stateText = $"Your role: {context.UserState.Role}\n" +
-                            $"Your stage: {context.UserState.Stage}\n" +
+            var stateText = $"Your stage: {context.UserState.Stage}\n" +
                             $"Your step: {context.UserState.Step}";
-            await context.Client.SendTextMessageAsync(context.Update.GetChat(), stateText, cancellationToken: cancellationToken);
+            await context.Client.SendMessage(context.Update.GetChat(), stateText, cancellationToken: cancellationToken);
         }
     }
 }
